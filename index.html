@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2c3e50">
+    <title>Itinerario Norte de Italia - Mayo 2026</title>
+
+    <style>
+        :root {
+            --overlay: rgba(255, 255, 255, 0.96);
+            --accent: #2c3e50;
+            --highlight: #d35400;
+            --blue-train: #2980b9;
+            --bg-glass: rgba(255, 255, 255, 0.88);
+            --budget-bg: #fffbec;
+            --budget-accent: #e67e22;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background:
+                linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)),
+                url('fondo.png') center/cover fixed no-repeat;
+            color: #333;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            background: var(--accent);
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            z-index: 1000;
+            gap: 5px;
+        }
+
+
+        nav button {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            min-height: 40px; /* Más fácil de pulsar */
+            font-size: 14px;
+        }
+
+
+        nav button:hover,
+        nav button.active {
+            background: white;
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        header {
+            text-align: center;
+            background: var(--overlay);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            font-size: 1.6em;
+        }
+
+
+        .day-card,
+        .card {
+            background: var(--bg-glass);
+            margin-bottom: 25px;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 8px solid var(--highlight);
+        }
+
+        .event {
+            display: flex;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .time {
+            min-width: 120px;
+            font-weight: bold;
+            color: var(--blue-train);
+        }
+
+        .price-tag {
+            background: #e8f4fd;
+            color: #2980b9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .food-note {
+            background: #fdf2e9;
+            border: 1px dashed #e67e22;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-booking {
+            display: inline-block;
+            background: #ff5a5f;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .city-title {
+            background: var(--highlight);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 15px 0;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .food-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s ease;
+        }
+
+        .food-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .food-item img {
+            width: 40px;
+            height: 40px;
+        }
+
+        .food-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .food-info span {
+            font-size: 0.85em;
+            color: #777;
+        }
+
+        .slider {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            aspect-ratio: 16 / 10;
+            height: auto;
+        }
+
+        .slides {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            top: 0;
+            left: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            position: relative;
+        }
+
+        .prev,
+        .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 14px 18px;
+            color: white;
+            font-weight: bold;
+            font-size: 22px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 50%;
+            user-select: none;
+            transition: 0.3s;
+        }
+
+        .prev:hover,
+        .next:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .prev {
+            left: 15px;
+        }
+
+        .next {
+            right: 15px;
+        }
+
+        /* Indicador contador */
+        .slide-counter {
+            position: absolute;
+            bottom: 12px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* Puntitos */
+        .dots {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .dot {
+            display: inline-block;
+            height: 10px;
+            width: 10px;
+            margin: 0 5px;
+            background-color: #bbb;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background-color: var(--highlight);
+        }
+
+        /* Estilo presupuesto */
+        .budget-card {
+            background: var(--budget-bg);
+            border-left: 8px solid var(--budget-accent);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        /* Mapa */
+        .map-container {
+            margin-top: 15px;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .budget-card h2 {
+            color: var(--budget-accent);
+        }
+
+        .budget-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .budget-grid div {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+
+        .budget-total {
+            background: var(--highlight);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .btn-booking {
+            font-size: 16px;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* ========================= */
+/* 🔥 ARREGLO DEFINITIVO MÓVIL */
+/* ========================= */
+
+@media (max-width: 768px) {
+
+    /* NAV scrollable en móvil */
+    nav {
+        justify-content: flex-start;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    nav button {
+        flex-shrink: 0;
+        margin: 0 4px;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    /* Contenedor menos padding */
+    .container {
+        padding: 12px;
+        margin: 10px auto;
+    }
+
+    /* Eventos en vertical */
+    .event {
+        flex-direction: column;
+    }
+
+    .time {
+        min-width: auto;
+        margin-bottom: 4px;
+    }
+
+    /* Presupuesto en una sola columna */
+    .budget-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Slider proporcional */
+    .slide {
+        height: auto;
+        aspect-ratio: 16 / 10;
+    }
+
+    /* Tarjetas menos padding */
+    .day-card,
+    .card,
+    .budget-card {
+        padding: 15px;
+    }
+
+    /* Botón ancho completo */
+    .btn-booking {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+    input, select {
+    padding: 8px;
+    margin: 5px 5px 5px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 8px 14px;
+    border: none;
+    background: #2c3e50;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #34495e;
+}
+
+.budget-wrapper {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.budget-box {
+    flex: 1;
+}
+
+.summary-box {
+    background: #f4f6f9;
+    text-align: center;
+}
+
+/* MÓVIL */
+@media (max-width: 768px) {
+    .budget-wrapper {
+        flex-direction: column;
+    }
+}
+
+    .section-total {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+    font-weight: bold;
+}
+
+.budget-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <button onclick="openTab('itinerario', this)" id="defaultOpen">Itinerario</button>
+        <button onclick="openTab('alojamiento', this)">Alojamiento</button>
+        <button onclick="openTab('comida', this)">Guía Comida</button>
+        <button onclick="openTab('otros', this)">Transporte y Entradas</button>
+        <button onclick="openTab('presupuesto', this)">Presupuesto</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- ITINERARIO -->
+        <div id="itinerario" class="tab-content">
+            <header>
+                <h1>Italia: 6 al 10 de Mayo 2026</h1>
+                <p>Milán • Lago di Como • Verona • Bérgamo</p>
+            </header>
+
+            <div class="day-card">
+                <h2>Día 1 – Miércoles 6 Mayo ✈️</h2>
+                <div class="event">
+                    <div class="time">15:50</div>
+                    <div>Llegada aeropuerto Bérgamo.</div>
+                </div>
+                <div class="event">
+                    <div class="time">16:10–16:40</div>
+                    <div>Bus a Milano Centrale (56 min). <span class="price-tag">11,98€ o 20€ los dos</span></div>
+                </div>
+                <div class="event">
+                    <div class="time">~17:30</div>
+                    <div>Llegada a Estación Central Milán.</div>
+                </div>
+                <div class="event">
+                    <div class="time">Tarde</div>
+                    <div>Ir a Via Taormina 17 (30 min andando o transporte).</div>
+                </div>
+                <div class="food-note">
+                    🎫 Transporte Milán:<br>
+                    • Billete suelto 2,20€<br>
+                    • Bono 10 viajes 19€<br>
+                    • Bono 3 días ilimitado 15€<br><br>
+                    🏠 Check-in, supermercado y paseo por Milán.<br>
+                    🍝 Cena en apartamento o por la ciudad.
+                </div>
+            </div>
+
+            <div class="day-card">
+                <h2>Día 2 – Jueves 7 Mayo 🚤 Lago di Como</h2>
+                <div class="event">
+                    <div class="time">07:20 / 08:20</div>
+                    <div>Tren Milano Centrale → Varenna (1h 4m).</div>
+                </div>
+                <div class="event">
+                    <div class="time">Mañana</div>
+                    <div>Paseo por Varenna y ferry a Lenno.</div>
+                </div>
+                <div class="event">
+                    <div class="time">12:00</div>
+                    <div>Villa Balbianello <span class="price-tag">30€ los dos</span></div>
+                </div>
+                <div class="event">
+                    <div class="time">Tarde</div>
+                    <div>Lenno → Bellagio → Varenna (ferry 4,60€ aprox).</div>
+                </div>
+                <div class="event">
+                    <div class="time">20:35 / 21:35</div>
+                    <div>Regreso a Milán <span class="price-tag">29,60€ los dos</span></div>
+                </div>
+                <div class="food-note">🍷 Cena en Varenna o apartamento.</div>
+            </div>
+
+            <div class="day-card">
+                <h2>Día 3 – Viernes 8 Mayo 🏛 Verona</h2>
+                <div class="event">
+                    <div class="time">07:25</div>
+                    <div>Tren Milán → Verona (1h 52m).</div>
+                </div>
+                <div class="event">
+                    <div class="time">Día completo</div>
+                    <div>Ver Verona: Arena, Piazza Bra, Casa de Julieta, Castel San Pietro.</div>
+                </div>
+                <div class="event">
+                    <div class="time">20:43 / 21:43</div>
+                    <div>Regreso a Milán <span class="price-tag">51€ los dos</span></div>
+                </div>
+            </div>
+
+            <div class="day-card">
+                <h2>Día 4 – Sábado 9 Mayo ⛪ Milán</h2>
+                <div class="event">
+                    <div class="time">Día completo</div>
+                    <div>Duomo, Galleria Vittorio Emanuele, Brera, Navigli, Castillo Sforzesco.</div>
+                </div>
+                <div class="food-note">🌆 Cena por Milán y volver cuando queráis.</div>
+            </div>
+
+            <div class="day-card">
+                <h2>Día 5 – Domingo 10 Mayo 🛫</h2>
+                <div class="event">
+                    <div class="time">Mañana</div>
+                    <div>Check-out antes de las 11:00.</div>
+                </div>
+                <div class="event">
+                    <div class="time">Mañana</div>
+                    <div>Tren Milán → Bérgamo + consigna estación (10€ los dos).</div>
+                </div>
+                <div class="event">
+                    <div class="time">Día</div>
+                    <div>Funicular Bérgamo Alta 1,70€ aprox, paseo por ciudad.</div>
+                </div>
+                <div class="event">
+                    <div class="time">Noche</div>
+                    <div>Vuelo regreso España 22:40.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALOJAMIENTO -->
+        <div id="alojamiento" class="tab-content">
+            <div class="card">
+                <h2>Apartamento en Milán 🏠</h2>
+                <div class="slider">
+                    <button class="prev" onclick="nextSlide(-1)">❮</button>
+                    <div class="slides">
+                        <img src="alojamiento1.png" class="slide active">
+                        <img src="alojamiento2.png" class="slide">
+                        <img src="alojamiento 3.png" class="slide">
+                    </div>
+                    <button class="next" onclick="nextSlide(1)">❯</button>
+                    <div class="slide-counter" id="slideCounter">1 / 3</div>
+                </div>
+                <div class="dots" id="dotsContainer"></div>
+                <h3>Via Taormina, 17 – Milán</h3>
+                <p><strong>Check-in:</strong> 13:00 – 22:00<br>
+                    <strong>Check-out:</strong> Antes de las 11:00
+                </p>
+                <p><strong>Normas:</strong> Tirar la basura antes de salir.</p>
+                <a href="https://www.airbnb.es/rooms/17713184" target="_blank" class="btn-booking">Ver en Airbnb</a>
+                <h3 style="margin-top:25px;">📍 Ubicación</h3>
+                <div class="map-container">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2796.884564883905!2d9.1868!3d45.4925!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4786c134017f8a7d%3A0x6a0f0f0f0f0f0f0f!2sVia%20Taormina%2C%2017%2C%2020159%20Milano%20MI%2C%20Italia!5e0!3m2!1ses!2ses!4v1710000000000!5m2!1ses!2ses"
+                        width="100%" height="300" style="border:0; border-radius:15px;" allowfullscreen=""
+                        loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMIDA -->
+        <div id="comida" class="tab-content">
+            <div class="card">
+                <h2>Guía Gastronómica 🍕</h2>
+                <h3 class="city-title">Milán</h3>
+                <div class="food-grid">
+                    <a href="https://www.google.com/maps/search/Il+pane+della+Ripa+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/992/992747.png">
+                        <div class="food-info"><strong>Il pane della Ripa</strong><span>Panadería</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Orsonero+Coffee+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/924/924514.png">
+                        <div class="food-info"><strong>Orsonero Coffee</strong><span>Cafetería</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Doppio+Malto+Milano+Duomo" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/931/931949.png">
+                        <div class="food-info"><strong>Doppio Malto Duomo</strong><span>Cerveza</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/DeAmicis+Uno+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/2738/2738730.png">
+                        <div class="food-info"><strong>DeAmicis Uno</strong><span>Aperitivo</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Gelateria+Umberto+1934+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/938/938133.png">
+                        <div class="food-info"><strong>Gelateria Umberto 1934</strong><span>Helado</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/All+Antico+Vinaio+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/1041/1041275.png">
+                        <div class="food-info"><strong>All'Antico Vinaio</strong><span>Bocadillos</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Street+Smash+Burgers+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3075/3075977.png">
+                        <div class="food-info"><strong>Street Smash Burgers</strong><span>Hamburguesa</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Miscusi+Milano+Isola" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3448/3448609.png">
+                        <div class="food-info"><strong>Miscusi</strong><span>Pasta fresca</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Pizza+e+Mozzarella+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3595/3595455.png">
+                        <div class="food-info"><strong>Pizza e Mozzarella</strong><span>Pizza</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Luini+Milano" target="_blank" class="food-item"><img
+                            src="https://cdn-icons-png.flaticon.com/512/3081/3081918.png">
+                        <div class="food-info"><strong>Luini</strong><span>Panadería / Panzerotti</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Piz+Milano" target="_blank" class="food-item"><img
+                            src="https://cdn-icons-png.flaticon.com/512/3595/3595455.png">
+                        <div class="food-info"><strong>Piz</strong><span>Pizza</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Iconico+Gelato+Milano" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/938/938133.png">
+                        <div class="food-info"><strong>Iconico Gelato</strong><span>Helado</span></div>
+                    </a>
+                </div>
+
+                <h3 class="city-title">Bérgamo</h3>
+                <div class="food-grid">
+                    <a href="https://www.google.com/maps/search/Beer+Garage+Bergamo" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/931/931949.png">
+                        <div class="food-info"><strong>Beer Garage</strong><span>Cervezas</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Pizzeria+San+Vigilio+Bergamo" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3595/3595455.png">
+                        <div class="food-info"><strong>Pizzería San Vigilio</strong><span>Restaurante</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Bergham+Love+Bergamo" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3448/3448609.png">
+                        <div class="food-info"><strong>Bergham Love</strong><span>Platos típicos</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Il+Fornaio+Bergamo+Alta" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3081/3081918.png">
+                        <div class="food-info"><strong>Il Fornaio</strong><span>Pizza porciones</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Casoncelli+Nonna+Alda+Bergamo" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3448/3448609.png">
+                        <div class="food-info"><strong>Casoncelli Nonna Alda</strong><span>Pasta típica</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Circolino+Citta+Alta+Bergamo" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3448/3448609.png">
+                        <div class="food-info"><strong>Circolino</strong><span>Comida tradicional</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Carmen+Gelato+Bergamo" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/938/938133.png">
+                        <div class="food-info"><strong>Carmen Gelato</strong><span>Helado</span></div>
+                    </a>
+                </div>
+
+                <h3 class="city-title">Verona</h3>
+                <div class="food-grid">
+                    <a href="https://www.google.com/maps/search/Minuto+Bauli+Verona" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3014/3014502.png">
+                        <div class="food-info"><strong>Minuto Bauli</strong><span>Pasteles</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/La+Bottega+della+Gina+XXL+Verona" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3448/3448609.png">
+                        <div class="food-info"><strong>La Bottega della Gina</strong><span>Pasta fresca</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Pino+s+Potatoes+Verona" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/1037/1037502.png">
+                        <div class="food-info"><strong>Pino's Potatoes</strong><span>Patatas rellenas</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Gelateria+Ballini+Verona" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/938/938133.png">
+                        <div class="food-info"><strong>Gelateria Ballini</strong><span>Helado</span></div>
+                    </a>
+                </div>
+
+                <h3 class="city-title">Varenna, Bellagio & Lenno</h3>
+                <div class="food-grid">
+                    <a href="https://www.google.com/maps/search/Bar+Il+Molo+Varenna" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/924/924514.png">
+                        <div class="food-info"><strong>Bar Il Molo</strong><span>Café con vistas</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/Dai+Viga+Pasta+Fresca+Bellagio" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/3448/3448609.png">
+                        <div class="food-info"><strong>Dai Viga</strong><span>Pasta fresca</span></div>
+                    </a>
+                    <a href="https://www.google.com/maps/search/La+Fabbrica+del+Gelato+Lenno" target="_blank"
+                        class="food-item"><img src="https://cdn-icons-png.flaticon.com/512/938/938133.png">
+                        <div class="food-info"><strong>La Fabbrica del Gelato</strong><span>Helado</span></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANSPORTE Y ENTRADAS -->
+        <div id="otros" class="tab-content">
+            <div class="card">
+                <h2>Gestión de Viaje y Entradas 🎫</h2>
+                <h3 class="city-title">Transporte en Tren</h3>
+                <div class="food-grid">
+                    <a href="https://www.trenitalia.com/" target="_blank" class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/821/821350.png">
+                        <div class="food-info"><strong>Trenitalia</strong><span>Compra de billetes de tren</span></div>
+                    </a>
+                </div>
+
+                <h3 class="city-title">Bus Aeropuerto Bérgamo</h3>
+                <div class="food-grid">
+                    <a href="https://www.orioshuttle.com/_eng/" target="_blank" class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png">
+                        <div class="food-info"><strong>Orio Shuttle</strong><span>Bus directo Milán</span></div>
+                    </a>
+                    <a href="https://www.terravision.eu/spagnolo/" target="_blank" class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png">
+                        <div class="food-info"><strong>Terravision</strong><span>Bus aeropuerto</span></div>
+                    </a>
+                    <a href="https://www.flixbus.es/" target="_blank" class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png">
+                        <div class="food-info"><strong>Flixbus</strong><span>Billetes económicos</span></div>
+                    </a>
+                    <a href="https://autostradale.it/" target="_blank" class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png">
+                        <div class="food-info"><strong>Autostradale</strong><span>Servicio de bus</span></div>
+                    </a>
+                </div>
+
+                <h3 class="city-title">Transporte Local y Metro</h3>
+                <div class="food-grid">
+                    <a href="https://www.atm.it/" target="_blank" class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3448/3448651.png">
+                        <div class="food-info"><strong>ATM Milano</strong><span>Metro, Bus y Tranvía</span></div>
+                    </a>
+                </div>
+
+                <h3 class="city-title">Monumentos y Entradas</h3>
+                <div class="food-grid">
+                    <a href="https://ticket.duomomilano.it/eventi/terrazze-salita-a-piedi/" target="_blank"
+                        class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3252/3252326.png">
+                        <div class="food-info"><strong>Duomo (Terrazas)</strong><span>Subida a pie: 15€ aprox.</span>
+                        </div>
+                    </a>
+                    <a href="https://www.arena.it/it/arena-di-verona" target="_blank" class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2822/2822295.png">
+                        <div class="food-info"><strong>Arena de Verona</strong><span>Anfiteatro romano</span></div>
+                    </a>
+                    <a href="https://museicivici.comune.verona.it/nqcontent.cfm?a_id=42701" target="_blank"
+                        class="food-item">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2589/2589175.png">
+                        <div class="food-info"><strong>Casa de Julieta</strong><span>Balcón y museo</span></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRESUPUESTO -->
+        <div id="presupuesto" class="tab-content">
+        <h2>💰 Presupuesto del Viaje</h2>
+
+        <!-- CONTENEDOR HORIZONTAL -->
+        <div class="budget-wrapper">
+
+            <!-- PAGADO -->
+            <div class="card budget-box">
+                <h3>✅ Gastos Pagados</h3>
+                <div id="paid-list"></div>
+                <p class="section-total">
+                    Total Pagado:
+                <strong><span id="total-paid">0</span> €</strong>
+                </p>
+            </div>
+
+            <!-- PENDIENTE -->
+            <div class="card budget-box">
+                <h3>🕒 Gastos Pendientes / Estimados</h3>
+                <div id="pending-list"></div>
+                <p class="section-total">
+                    Total Pendiente:
+                <strong><span id="total-pending">0</span> €</strong>
+                </p>
+            </div>
+            </div>
+
+        <!-- AÑADIR GASTO -->
+        <div class="card">
+            <h3>➕ Añadir Nuevo Gasto</h3>
+            <input type="text" id="expense-name" placeholder="Concepto">
+            <input type="number" id="expense-amount" placeholder="Cantidad €">
+            <select id="expense-type">
+                <option value="paid">Pagado</option>
+                <option value="pending">Pendiente</option>
+            </select>
+            <button onclick="addExpense()">Añadir</button>
+        </div>
+
+<div class="card" style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <button onclick="clearAllExpenses()" style="background: #e74c3c; flex: 1; min-width: 150px;">🗑️ Borrar Todo</button>
+    <button onclick="resetToDefault()" style="background: #3498db; flex: 1; min-width: 150px;">🔄 Recuperar Originales</button>
+</div>
+
+        <!-- RESUMEN FINAL -->
+        <div class="card summary-box">
+        <h3>📊 Resumen Total</h3>
+
+        <p>Total en Pareja: 
+            <strong><span id="total-couple">0</span> €</strong>
+        </p>
+
+        <p>Por Persona: 
+            <strong><span id="total-person">0</span> €</strong>
+        </p>
+    </div>
+
+    </div>
+</div>
+
+
+
+    <script>
+let slideIndex = 0;
+let slides = document.getElementsByClassName("slide");
+let counter = document.getElementById("slideCounter");
+let dotsContainer = document.getElementById("dotsContainer");
+let autoSlide;
+
+/* Crear puntitos */
+function createDots() {
+    dotsContainer.innerHTML = "";
+    for (let i = 0; i < slides.length; i++) {
+        let dot = document.createElement("span");
+        dot.classList.add("dot");
+        dot.onclick = function() { currentSlide(i); };
+        dotsContainer.appendChild(dot);
+    }
+}
+
+function showSlide(n) {
+    if (n >= slides.length) slideIndex = 0;
+    if (n < 0) slideIndex = slides.length - 1;
+
+    for (let i = 0; i < slides.length; i++) {
+        slides[i].classList.remove("active");
+        dotsContainer.children[i].classList.remove("active");
+    }
+
+    slides[slideIndex].classList.add("active");
+    dotsContainer.children[slideIndex].classList.add("active");
+
+    counter.innerText = (slideIndex + 1) + " / " + slides.length;
+}
+
+function nextSlide(n) {
+    slideIndex += n;
+    showSlide(slideIndex);
+}
+
+function currentSlide(n) {
+    slideIndex = n;
+    showSlide(slideIndex);
+}
+
+/* Auto deslizar */
+function startAutoSlide() {
+    autoSlide = setInterval(function() {
+        slideIndex++;
+        showSlide(slideIndex);
+    }, 4000);
+}
+
+createDots();
+showSlide(slideIndex);
+startAutoSlide();
+function openTab(tabName, element) {
+    let i, tabcontent, tablinks;
+
+    tabcontent = document.getElementsByClassName("tab-content");
+    for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].classList.remove("active");
+    }
+
+    tablinks = document.querySelectorAll("nav button");
+    for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].classList.remove("active");
+    }
+
+    document.getElementById(tabName).classList.add("active");
+    element.classList.add("active");
+}
+// Abrir primera pestaña por defecto
+document.getElementById("defaultOpen").click();
+
+
+// --- DATOS INICIALES ---
+// --- 1. CONSTANTES ORIGINALES (NUNCA CAMBIAN) ---
+const initialPaid = [
+    { name: "Alojamiento Airbnb", amount: 443.64 },
+    { name: "Vuelos", amount: 109.60 },
+    { name: "Villa Balbianello", amount: 30 }
+];
+
+const initialPending = [
+    { name: "Ferry Lago di Como centro", amount: 30 },
+    { name: "Tren Milan -> Bérgamo", amount: 12.20 },
+    { name: "Tren ida/vuelta Varenna", amount: 29.60 },
+    { name: "Tren ida/vuelta Verona", amount: 51 },
+    { name: "Bus aeropuerto -> Milán, (aproximado, comprar antelacion Terravisión)", amount: 20 },
+    { name: "Transporte local Milán 3 días + 3 billetes sueltos", amount: 44.20 },
+    { name: "Entradas Terrazas solo Escaleras Duomo", amount: 32 },
+    { name: "Funicular Bérgamo ida y vuelta", amount: 6.80 },
+    { name: "Bus Bérgamo -> Aeropuerto", amount: 7 },
+    { name: "Taquilla Bérgamo", amount: 10 }
+];
+
+// --- 2. CARGA DE DATOS (DEL NAVEGADOR O INICIALES) ---
+let paidExpenses = JSON.parse(localStorage.getItem('paidExpenses')) || [...initialPaid.map(obj => ({...obj}))];
+let pendingExpenses = JSON.parse(localStorage.getItem('pendingExpenses')) || [...initialPending.map(obj => ({...obj}))];
+
+// --- 3. FUNCIONES DE GESTIÓN ---
+function saveToLocal() {
+    localStorage.setItem('paidExpenses', JSON.stringify(paidExpenses));
+    localStorage.setItem('pendingExpenses', JSON.stringify(pendingExpenses));
+}
+
+function renderExpenses() {
+    const paidList = document.getElementById("paid-list");
+    const pendingList = document.getElementById("pending-list");
+    paidList.innerHTML = "";
+    pendingList.innerHTML = "";
+    let totalPaid = 0;
+    let totalPending = 0;
+
+    paidExpenses.forEach((exp, index) => {
+        paidList.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom: 1px solid #eee; padding-bottom:4px;">
+                <span>${exp.name}: <strong>${exp.amount.toFixed(2)}€</strong></span>
+                <button onclick="deleteExpense('paid', ${index})" style="background:#ff5a5f; padding:2px 8px; font-size:11px;">X</button>
+            </div>`;
+        totalPaid += exp.amount;
+    });
+
+    pendingExpenses.forEach((exp, index) => {
+        pendingList.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom: 1px solid #eee; padding-bottom:4px;">
+                <span>${exp.name}: <strong>${exp.amount.toFixed(2)}€</strong></span>
+                <button onclick="deleteExpense('pending', ${index})" style="background:#ff5a5f; padding:2px 8px; font-size:11px;">X</button>
+            </div>`;
+        totalPending += exp.amount;
+    });
+
+    document.getElementById("total-paid").innerText = totalPaid.toFixed(2);
+    document.getElementById("total-pending").innerText = totalPending.toFixed(2);
+    let totalGeneral = totalPaid + totalPending;
+    document.getElementById("total-couple").innerText = totalGeneral.toFixed(2);
+    document.getElementById("total-person").innerText = (totalGeneral / 2).toFixed(2);
+}
+
+function addExpense() {
+    const nameInput = document.getElementById("expense-name");
+    const amountInput = document.getElementById("expense-amount");
+    const typeSelect = document.getElementById("expense-type");
+    const name = nameInput.value;
+    const amount = parseFloat(amountInput.value);
+
+    if (name && !isNaN(amount)) {
+        if (typeSelect.value === "paid") paidExpenses.push({ name, amount });
+        else pendingExpenses.push({ name, amount });
+        saveToLocal();
+        renderExpenses();
+        nameInput.value = "";
+        amountInput.value = "";
+    } else {
+        alert("Introduce nombre y precio válido");
+    }
+}
+
+function deleteExpense(type, index) {
+    if (type === 'paid') paidExpenses.splice(index, 1);
+    else pendingExpenses.splice(index, 1);
+    saveToLocal();
+    renderExpenses();
+}
+
+function clearAllExpenses() {
+    if (confirm("¿Borrar todo?")) {
+        paidExpenses = [];
+        pendingExpenses = [];
+        saveToLocal();
+        renderExpenses();
+    }
+}
+
+function resetToDefault() {
+    if (confirm("¿Recuperar gastos originales?")) {
+        paidExpenses = [...initialPaid.map(obj => ({...obj}))];
+        pendingExpenses = [...initialPending.map(obj => ({...obj}))];
+        saveToLocal();
+        renderExpenses();
+    }
+}
+
+// EJECUCIÓN INICIAL
+renderExpenses();
+
+
+</script>
+
+
+</body>
+
+</html>
